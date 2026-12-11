@@ -303,5 +303,86 @@
         ]
       }
     ]
+  },
+  {
+    "version": "270416",
+    "binary": "Contents/Resources/wechat.dylib",
+    "targets": [
+      {
+        "identifier": "revoke",
+        "entries": [
+          {
+            "arch": "arm64",
+            "addr": "4666e98",
+            "expected": "40100034",
+            "asm": "82000014"
+          }
+        ]
+      },
+      {
+        "identifier": "update",
+        "entries": [
+          {
+            "arch": "arm64",
+            "addr": "283294",
+            "expected": "FC6FBBA9",
+            "asm": "C0035FD6"
+          },
+          {
+            "arch": "arm64",
+            "addr": "2851d8",
+            "expected": "FFC305D1",
+            "asm": "C0035FD6"
+          },
+          {
+            "arch": "arm64",
+            "addr": "285448",
+            "expected": "FF4301D1",
+            "asm": "C0035FD6"
+          },
+          {
+            "arch": "arm64",
+            "addr": "2857ec",
+            "expected": "F657BDA9",
+            "asm": "C0035FD6"
+          },
+          {
+            "arch": "arm64",
+            "addr": "28ef18",
+            "expected": "00604039C0035FD6",
+            "asm": "00008052C0035FD6"
+          },
+          {
+            "arch": "arm64",
+            "addr": "28ef20",
+            "expected": "02600039",
+            "asm": "C0035FD6"
+          },
+          {
+            "arch": "arm64",
+            "addr": "28ef28",
+            "expected": "00644039C0035FD6",
+            "asm": "00008052C0035FD6"
+          },
+          {
+            "arch": "arm64",
+            "addr": "28ef30",
+            "expected": "02640039",
+            "asm": "C0035FD6"
+          }
+        ]
+      },
+      {
+        "identifier": "multiInstance",
+        "entries": [
+          {
+            "arch": "arm64",
+            "addr": "27cf54",
+            "expected": "FF0306D1FC6F14A9",
+            "asm": "20008052C0035FD6"
+          }
+        ]
+      }
+    ]
   }
 ]

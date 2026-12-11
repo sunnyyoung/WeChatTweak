@@ -43,3 +43,14 @@ This project exists thanks to all the people who contribute.
 ## License
 
 The [AGPL-3.0](LICENSE).
+
+### 微信 4.2.0.80（Mac App Store，270416）
+
+Apple Silicon 上使用本仓库编译的工具及本地配置。对微信副本执行：
+
+```bash
+swift run wechattweak patch --app "/path/to/WeChat.app" --config ./config.json
+open -n "/path/to/WeChat.app"
+```
+
+此版本使用静默防撤回，同一份副本可多次启动。更新补丁作用于微信内部更新器，Mac App Store 的更新由系统设置控制。

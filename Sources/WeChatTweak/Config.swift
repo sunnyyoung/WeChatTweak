@@ -26,11 +26,13 @@ struct Config: Decodable {
     struct Entry: Decodable {
         let arch: Arch
         let addr: UInt64
+        let expected: Data?
         let asm: Data
 
         private enum CodingKeys: CodingKey {
             case arch
             case addr
+            case expected
             case asm
         }
 
@@ -48,6 +50,10 @@ struct Config: Decodable {
                 }
                 return value
             }()
+            self.expected = try container.decodeIfPresent(String.self, forKey: .expected).map { hex in
+                guard let bytes = Data(hex: hex), !bytes.isEmpty else { throw Patcher.Error.invalidFile }
+                return bytes
+            }
             self.asm = try {
                 let hex = try container.decode(String.self, forKey: .asm)
                 guard let value = Data(hex: hex) else {
@@ -78,6 +84,11 @@ struct Config: Decodable {
         }
     }
 
+    enum Binary: String, Decodable {
+        case resourceLibrary = "Contents/Resources/wechat.dylib"
+    }
+
+    let binary: Binary?
     let version: String
     let targets: [Target]
 
