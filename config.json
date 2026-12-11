@@ -303,5 +303,63 @@
         ]
       }
     ]
+  },
+  {
+    "version": "270348",
+    "targets": [
+      {
+        "identifier": "revoke",
+        "file": "Contents/Resources/wechat.dylib",
+        "entries": [
+          {
+            "arch": "arm64",
+            "addr": "49e3e7c",
+            "asm": "00008052C0035FD6"
+          },
+          {
+            "arch": "x86_64",
+            "addr": "516b6d0",
+            "asm": "31C0C3"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "version": "270627",
+    "targets": [
+      {
+        "identifier": "revoke",
+        "file": "Contents/Resources/wechat.dylib",
+        "entries": [
+          {
+            "arch": "arm64",
+            "addr": "3df01b8",
+            "asm": "00008052C0035FD6"
+          },
+          {
+            "arch": "x86_64",
+            "addr": "44cb400",
+            "asm": "31C0C3"
+          }
+        ]
+      },
+      {
+        "identifier": "multiInstance",
+        "file": "Contents/Resources/wechat.dylib",
+        "entries": [
+          {
+            "arch": "arm64",
+            "addr": "217900",
+            "asm": "20008052C0035FD6"
+          },
+          {
+            "arch": "x86_64",
+            "addr": "250d00",
+            "asm": "B801000000C3"
+          }
+        ]
+      }
+    ]
   }
 ]
