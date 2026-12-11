@@ -56,6 +56,24 @@ struct Command {
             try await Command.execute(command: "codesign --force --sign - '\(binary.path)'")
         }
         try await Command.execute(command: "codesign --force --deep --sign - --preserve-metadata=entitlements '\(app.path)'")
+        // macOS 27.2 rejects Tencent's restricted identity entitlements with
+        // an ad-hoc signature. Keep sandbox/container permissions, but remove
+        // identities that this signature cannot claim.
+        guard let xml = try await Command.execute(command: "codesign -d --entitlements :- '\(app.path)' 2>/dev/null"),
+              var entitlements = try PropertyListSerialization.propertyList(
+                from: Data(xml.utf8), options: [], format: nil
+              ) as? [String: Any] else {
+            throw Error.executing(command: "Read app entitlements", error: [:])
+        }
+        entitlements.removeValue(forKey: "com.apple.application-identifier")
+        entitlements.removeValue(forKey: "com.apple.developer.team-identifier")
+        let entitlementFile = FileManager.default.temporaryDirectory
+            .appendingPathComponent("wechattweak-\(UUID().uuidString).plist")
+        defer { try? FileManager.default.removeItem(at: entitlementFile) }
+        try PropertyListSerialization.data(
+            fromPropertyList: entitlements, format: .xml, options: 0
+        ).write(to: entitlementFile)
+        try await Command.execute(command: "codesign --force --sign - --entitlements '\(entitlementFile.path)' '\(app.path)'")
         try await Command.execute(command: "xattr -cr '\(app.path)'")
     }
 
