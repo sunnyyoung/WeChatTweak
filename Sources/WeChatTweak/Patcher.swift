@@ -12,6 +12,7 @@ import Foundation
 struct Patcher {
     enum Error: Swift.Error {
         case invalidFile
+        case unexpectedInstruction
         case not64BitMachO(magic: UInt32)
         case vaNotFound(arch: String, va: UInt64)
         case noArchMatched
@@ -25,6 +26,12 @@ struct Patcher {
         let entries = config.targets.flatMap { $0.entries }
         guard !entries.isEmpty else { throw Error.noArchMatched }
 
+        if config.binary == .library {
+            guard entries.allSatisfy({
+                $0.arch == .arm64 && $0.addr % 4 == 0 && !$0.asm.isEmpty &&
+                $0.asm.count % 4 == 0 && $0.expected?.count == $0.asm.count
+            }) else { throw Tweak.Error.invalidConfig }
+        }
         let fh = try FileHandle(forUpdating: binary)
         defer { try? fh.close() }
 
@@ -35,7 +42,7 @@ struct Patcher {
         let magicBE = magicData.withUnsafeBytes { $0.load(as: UInt32.self).bigEndian }
         let isSwappedFat = (magicBE == FAT_CIGAM)
 
-        var patchedCount = 0
+        var writes: [(UInt64, Data)] = []
         if magicBE == FAT_MAGIC || magicBE == FAT_CIGAM {
             // FAT header: magic(4) + nfat_arch(4)
             guard let nfatData = try fh.read(upToCount: 4), nfatData.count == 4 else {
@@ -62,12 +69,12 @@ struct Patcher {
             for entry in archEntries {
                 let matching = entries.filter { $0.arch.cpu == entry.cputype }
                 for target in matching {
-                    try patchOneSlice(file: fh,
+                    let offset = try validatedOffset(file: fh,
                                       sliceOffset: UInt64(entry.offset),
                                       targetVA: target.addr,
-                                      patch: target.asm,
+                                      expected: target.expected, patch: target.asm,
                                       archName: target.arch.rawValue)
-                    patchedCount += 1
+                    writes.append((offset, target.asm))
                 }
             }
         } else {
@@ -89,25 +96,28 @@ struct Patcher {
             }
 
             for target in matching {
-                try patchOneSlice(file: fh,
+                let offset = try validatedOffset(file: fh,
                                   sliceOffset: 0,
                                   targetVA: target.addr,
-                                  patch: target.asm,
+                                  expected: target.expected, patch: target.asm,
                                   archName: target.arch.rawValue)
-                patchedCount += 1
+                writes.append((offset, target.asm))
             }
         }
 
-        if patchedCount <= 0 {
-            throw Error.noArchMatched
+        guard !writes.isEmpty else { throw Error.noArchMatched }
+        // Check all original instructions before changing any of them.
+        for (offset, bytes) in writes {
+            try fh.seek(toOffset: offset)
+            try fh.write(contentsOf: bytes)
         }
     }
 
-    private static func patchOneSlice(file fh: FileHandle,
+    private static func validatedOffset(file fh: FileHandle,
                                       sliceOffset: UInt64,
                                       targetVA: UInt64,
-                                      patch: Data,
-                                      archName: String) throws {
+                                      expected: Data?, patch: Data,
+                                      archName: String) throws -> UInt64 {
 
         // 读 slice 内 mach_header_64
         try fh.seek(toOffset: sliceOffset)
@@ -148,8 +158,13 @@ struct Patcher {
                     print("[\(archName)] patch VA=\(String(format: "0x%llx", targetVA)), fileoff=\(String(format: "0x%llx", fileOffset))")
 
                     try fh.seek(toOffset: fileOffset)
-                    try fh.write(contentsOf: patch)
-                    return
+                    if let expected {
+                        guard expected.count == patch.count,
+                              try fh.read(upToCount: expected.count) == expected else {
+                            throw Error.unexpectedInstruction
+                        }
+                    }
+                    return fileOffset
                 }
             }
 
