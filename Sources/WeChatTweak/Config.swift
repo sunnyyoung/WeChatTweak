@@ -27,11 +27,12 @@ struct Config: Decodable {
         let arch: Arch
         let addr: UInt64
         let asm: Data
+        let expected: Data?
 
         private enum CodingKeys: CodingKey {
             case arch
             case addr
-            case asm
+            case asm, expected
         }
 
         init(from decoder: any Decoder) throws {
@@ -48,6 +49,12 @@ struct Config: Decodable {
                 }
                 return value
             }()
+            if let hex = try container.decodeIfPresent(String.self, forKey: .expected) {
+                guard let bytes = Data(hex: hex), !bytes.isEmpty else { throw Tweak.Error.invalidConfig }
+                expected = bytes
+            } else {
+                expected = nil
+            }
             self.asm = try {
                 let hex = try container.decode(String.self, forKey: .asm)
                 guard let value = Data(hex: hex) else {
@@ -78,21 +85,27 @@ struct Config: Decodable {
         }
     }
 
+    enum Binary: String, Decodable {
+        case launcher = "Contents/MacOS/WeChat"
+        case library = "Contents/Resources/wechat.dylib"
+    }
+
+    let binary: Binary?
     let version: String
     let targets: [Target]
 
-    static func load(url: URL) async throws -> [Config] {
-        if url.isFileURL {
-            return try JSONDecoder().decode(
-                [Config].self,
-                from: Data(contentsOf: url)
-            )
+    static func load(url: URL?) async throws -> [Config] {
+        let data: Data
+        if let url {
+            if url.isFileURL {
+                data = try Data(contentsOf: url)
+            } else {
+                data = try await URLSession.shared.data(from: url).0
+            }
         } else {
-            return try JSONDecoder().decode(
-                [Config].self,
-                from: try await URLSession.shared.data(from: url).0
-            )
+            data = Data(PackageResources.config_json)
         }
+        return try JSONDecoder().decode([Config].self, from: data)
     }
 }
 

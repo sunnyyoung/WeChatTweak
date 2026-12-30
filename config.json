@@ -303,5 +303,28 @@
         ]
       }
     ]
+  },
+  {
+    "version": "270861",
+    "binary": "Contents/Resources/wechat.dylib",
+    "targets": [
+      {
+        "identifier": "revokeNotice",
+        "entries": [
+          {
+            "arch": "arm64",
+            "addr": "3229c44",
+            "expected": "08150034f6631891e84f40b909e284521f01096b21090054",
+            "asm": "88080034e84f40b91f0500710419437a01080054a3000014"
+          },
+          {
+            "arch": "arm64",
+            "addr": "322a240",
+            "expected": "e89740f9e88303f9e83f41b9e95341b9e81707b9e92b07b9e81f41b9e8f706b9e01744f9a00300b4010203f0218005914202039042600a91030080d2e552f294c00200b4",
+            "asm": "e89740f9e88303f9e83f41b9e95341b9e81707b9e92b07b9a87240f9e80000b4e97f43f91f0109eb80000054e87f03f9fff706b9460100147f0200397fa20939a9020014"
+          }
+        ]
+      }
+    ]
   }
 ]

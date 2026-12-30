@@ -1,4 +1,4 @@
-// swift-tools-version:6.0
+// swift-tools-version:5.10
 
 import PackageDescription
 
@@ -23,7 +23,8 @@ let package = Package(
             name: "WeChatTweak",
             dependencies: [
                 .product(name: "ArgumentParser", package: "swift-argument-parser")
-            ]
+            ],
+            resources: [.embedInCode("config.json")]
         )
     ]
 )
